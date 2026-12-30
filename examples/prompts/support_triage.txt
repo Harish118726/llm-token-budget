@@ -1,0 +1,2 @@
+Classify the incoming billing ticket into one of: invoice_dispute, cud_coverage, quota_spike, or unknown.
+Include confidence (low/medium/high) and list the exact billing account IDs mentioned in the message.
