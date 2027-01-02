@@ -1,111 +1,68 @@
 # llm-token-budget
 
-Offline LLM token and monthly spend estimator that fails your CI build when prompts exceed a budget. No runtime dependencies, API keys or network calls.
+Zero-dependency local LLM token estimator, streaming multi-provider usage FinOps analyzer, anomaly guard, and offline HTML dashboard (Python 3.9+ stdlib only, MIT License, $0 runtime cost).
 
-> Token counts are **heuristic estimates**, not vendor BPE tokenizers. Use them as guardrails, not invoice totals.
+> Token counts are **heuristic estimates**, not vendor tokenizers. Bundled prices are list prices checked on 2027-01-02.
 
-## Quickstart
-
+## Install
 ```bash
-pip install git+https://github.com/Harish118726/llm-token-budget@v0.1.0
-llm-token-budget models
-llm-token-budget estimate prompts/ --model claude-sonnet-5-6 --calls-per-month 50000 --max-monthly-usd 200
+pip install git+https://github.com/Harish118726/llm-token-budget@v0.2.0
+# or with Docker, from a clone
+docker build -t llm-token-budget .
+docker run --rm -v "$PWD:/work" llm-token-budget compare examples/prompts
 ```
-
-## Example output
-
-```text
-$ llm-token-budget models
-Model Pricing Catalog (USD per 1M tokens)
-  - claude-fable-5-2       (Anthropic) in=$8.00  out=$40.00
-  - claude-haiku-5-5       (Anthropic) in=$0.10  out=$0.50
-  - claude-opus-5-6        (Anthropic) in=$4.00  out=$20.00
-  - claude-sonnet-5-6      (Anthropic) in=$2.00  out=$10.00
-  - gemini-3.1-pro-preview (Google   ) in=$2.00  out=$12.00
-  - gemini-3.5-flash-lite  (Google   ) in=$0.30  out=$2.50
-  - gemini-3.8-flash       (Google   ) in=$1.50  out=$7.50
-  - gemini-4-carbon        (Google   ) in=$4.00  out=$20.00
-  - gemini-4-hydrogen      (Google   ) in=$1.50  out=$7.50
-  - gemini-4-neon          (Google   ) in=$3.00  out=$15.00
-  - gpt-6-luna             (OpenAI   ) in=$0.10  out=$0.50
-  - gpt-6.1-terra          (OpenAI   ) in=$1.00  out=$5.00
-  - gpt-6.2-sol            (OpenAI   ) in=$2.00  out=$10.00
-  - gpt-6.3-astra          (OpenAI   ) in=$8.00  out=$40.00
-$ echo $?
-0
-
-$ llm-token-budget estimate examples/prompts --model claude-sonnet-5-6 --calls-per-month 50000 --output-tokens 300 --max-monthly-usd 200
-PASS | model=claude-sonnet-5-6 (Anthropic) | est=$166.40/mo / max=$200.00
-  Input tokens/call:  164 ($16.40/mo at 50,000 calls)
-  Output tokens/call: 300 ($150.00/mo at 50,000 calls)
-  Files:
-    - examples/prompts/support_triage.txt: ~61 tokens (208 chars)
-    - examples/prompts/system_prompt.md: ~103 tokens (358 chars)
-$ echo $?
-0
-
-$ llm-token-budget estimate examples/prompts --model claude-sonnet-5-6 --calls-per-month 50000 --output-tokens 300 --max-monthly-usd 100
-FAIL | model=claude-sonnet-5-6 (Anthropic) | est=$166.40/mo / max=$100.00
-  Input tokens/call:  164 ($16.40/mo at 50,000 calls)
-  Output tokens/call: 300 ($150.00/mo at 50,000 calls)
-  Files:
-    - examples/prompts/support_triage.txt: ~61 tokens (208 chars)
-    - examples/prompts/system_prompt.md: ~103 tokens (358 chars)
-$ echo $?
-1
-```
-
-## How the estimate works
-
-- Every matched file is assumed to be sent **together as input on each call**. Run separate commands for prompts used by separate calls.
-- Directories are scanned recursively for `.md`, `.txt`, `.prompt`, `.yaml`, `.yml` and `.json`.
-- Defaults: 10,000 calls per month, 300 output tokens per call.
-- Caching, batch discounts, regional uplifts, tool overhead and reasoning tokens are not modelled. Include expected reasoning tokens in `--output-tokens`.
-- Tokenizers differ by model (Anthropic says Claude 4.7 and later produce about 30% more tokens than earlier Claude models), so leave headroom in your budget.
 
 ## Exit codes
+`0` within budget, `1` budget or severity gate failed, `2` usage or input error.
 
-| Code | Meaning |
-|---|---|
-| 0 | Within budget, or no budget set |
-| 1 | Budget exceeded |
-| 2 | Usage or input error (unknown model, missing path, no prompt files, bad pricing) |
+## Accuracy notes
+- Log rows are treated as aggregates. Long-prompt rates apply only to rows with a `request_id`.
+- Flat log fields `cached_input_tokens` and `cache_write_tokens` are counted as part of `input_tokens`.
+- Cache storage fees, regional uplifts and tool fees are not modelled.
 
-## Pricing
+## Tier Quickstarts
 
-Bundled rates are reference list prices as of 2026-12-31 and will go stale. Pass `--pricing custom.json` for your contract rates:
-
-```json
-{"models": {"my-model": {"provider": "Custom", "input_per_1m": 1.0, "output_per_1m": 2.0}}}
+### Individual (Solo Devs & Prompt Engineers)
+```bash
+pip install -e .
+llm-token-budget init --tier individual
+llm-token-budget compare examples/prompts --calls-per-month 10000 --output-tokens 300
+llm-token-budget estimate examples/prompts --model gemini-3.8-flash --cached-ratio 0.5 --batch
 ```
 
-A custom file replaces the bundled catalog. Add `--format json` for machine-readable output. To update the bundled prices, see [CONTRIBUTING.md](CONTRIBUTING.md).
-
-## GitHub Actions
-
-```yaml
-name: Prompt budget
-on: pull_request
-jobs:
-  budget:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - run: pip install git+https://github.com/Harish118726/llm-token-budget@v0.1.0
-      - run: llm-token-budget estimate prompts/ --model claude-sonnet-5-6 --calls-per-month 50000 --max-monthly-usd 200
+### SMB (Product Teams Without a Dedicated FinOps Analyst)
+```bash
+llm-token-budget init --tier smb
+llm-token-budget analyze examples/sample_usage_45d.jsonl --group-by team,feature,model
+llm-token-budget forecast examples/sample_usage_45d.jsonl --budget-usd 500
+llm-token-budget dashboard examples/sample_usage_45d.jsonl --output llm-dashboard.html
 ```
 
-## Development
+### Enterprise (Multi-Provider Governance & CI/CD)
+```bash
+llm-token-budget init --tier enterprise
+llm-token-budget validate-pricing --max-age-days 90
+llm-token-budget anomalies examples/sample_usage_45d.jsonl --format sarif > llm-anomalies.sarif
+llm-token-budget anomalies examples/sample_usage_45d.jsonl --format github --fail-on high
+llm-token-budget anomalies examples/sample_usage_45d.jsonl --format slack
+llm-token-budget diff prev_month.jsonl curr_month.jsonl --min-delta-usd 25
+```
 
+## Zero-Cost Automations Included
+- **Reusable GitHub Action:** `action.yml`
+- **Pre-commit hook:** `.pre-commit-hooks.yaml` (validates `pricing.json` schema & freshness)
+- **Weekly FinOps digest template:** `examples/workflows/weekly-finops.yml`
+- **GitHub Pages dashboard template:** `examples/workflows/dashboard-pages.yml`
+
+## Development & Tests
 ```bash
 pip install -e ".[dev]"
-ruff check src tests
+ruff check src tests scripts
 pytest -v
+python3 scripts/benchmark.py
 ```
 
-## License
+See [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md).
 
+## License
 MIT © 2026 Harish Rettangi

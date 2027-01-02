@@ -1,3 +1,3 @@
-"""Local LLM token estimator and CI monthly spend guard."""
+"""Local LLM token estimator, usage FinOps analyzer, and CI spend guard."""
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"

@@ -1,0 +1,4 @@
+{
+  "suppress_models": ["gpt-6-luna"],
+  "suppress_features": ["internal-eval"]
+}

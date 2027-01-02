@@ -4,15 +4,15 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "llm-token-budget"
-version = "0.1.0"
-description = "Zero-dependency local LLM token estimator and CI monthly spend guard with an open JSON pricing catalog."
+version = "0.2.0"
+description = "Zero-dependency local LLM token estimator, usage FinOps analyzer, anomaly guard, and offline dashboard."
 readme = "README.md"
 license = { file = "LICENSE" }
 requires-python = ">=3.9"
 authors = [{ name = "Harish Rettangi" }]
-keywords = ["llm", "finops", "ai-costs", "token-counter", "ci", "budget", "claude", "gemini", "openai"]
+keywords = ["llm", "finops", "ai-costs", "token-counter", "ci", "budget", "claude", "gemini", "openai", "sarif"]
 classifiers = [
-    "Development Status :: 3 - Alpha",
+    "Development Status :: 4 - Beta",
     "Environment :: Console",
     "Intended Audience :: Developers",
     "License :: OSI Approved :: MIT License",
@@ -22,6 +22,11 @@ classifiers = [
 [project.optional-dependencies]
 dev = ["pytest>=7.0", "ruff>=0.4"]
 
+[project.urls]
+Repository = "https://github.com/Harish118726/llm-token-budget"
+Issues = "https://github.com/Harish118726/llm-token-budget/issues"
+Changelog = "https://github.com/Harish118726/llm-token-budget/blob/main/CHANGELOG.md"
+
 [project.scripts]
 llm-token-budget = "llm_token_budget.cli:main"
 
@@ -29,8 +34,11 @@ llm-token-budget = "llm_token_budget.cli:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-llm_token_budget = ["pricing.json"]
+llm_token_budget = ["pricing.json", "py.typed"]
 
 [tool.ruff]
 line-length = 100
 target-version = "py39"
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F"]

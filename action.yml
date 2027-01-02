@@ -1,0 +1,36 @@
+name: "llm-token-budget Guard"
+description: "Fail a build when projected LLM prompt spend exceeds a budget."
+inputs:
+  prompts-path:
+    description: "Directory or file of prompts to estimate"
+    required: true
+  model:
+    description: "Model ID from pricing.json"
+    default: "claude-sonnet-5-6"
+  calls-per-month:
+    description: "Projected monthly calls"
+    default: "50000"
+  output-tokens:
+    description: "Projected output tokens per call"
+    default: "300"
+  max-monthly-usd:
+    description: "Monthly USD cap"
+    default: "300"
+runs:
+  using: "composite"
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+    - shell: bash
+      env:
+        ACTION_PATH: ${{ github.action_path }}
+        PROMPTS: ${{ inputs.prompts-path }}
+        MODEL: ${{ inputs.model }}
+        CALLS: ${{ inputs.calls-per-month }}
+        OUTPUT: ${{ inputs.output-tokens }}
+        BUDGET: ${{ inputs.max-monthly-usd }}
+      run: |
+        pip install --quiet "$ACTION_PATH"
+        llm-token-budget estimate "$PROMPTS" --model "$MODEL" --calls-per-month "$CALLS" \
+          --output-tokens "$OUTPUT" --max-monthly-usd "$BUDGET"

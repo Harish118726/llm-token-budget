@@ -1,0 +1,6 @@
+- id: llm-token-budget-validate-pricing
+  name: Validate LLM pricing catalog schema and freshness
+  entry: llm-token-budget validate-pricing
+  language: python
+  files: pricing\.json$
+  pass_filenames: false

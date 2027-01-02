@@ -1,8 +1,9 @@
 {
   "currency": "USD",
   "unit": "per_1m_tokens",
-  "as_of": "2026-12-31",
-  "note": "Reference estimates of standard list prices (no caching, batch or regional pricing). Pass --pricing <file.json> for exact contract rates. Google rates with a January 1, 2027 change use the 2027 price.",
+  "schema_version": "1.2",
+  "updated_at": "2027-01-02",
+  "note": "Standard list prices for reference. Excludes regional uplifts, cache storage and tool fees. Pass --pricing for contract rates.",
   "sources": {
     "Anthropic": "https://platform.claude.com/docs/en/about-claude/pricing",
     "Google": "https://ai.google.dev/gemini-api/docs/pricing",
@@ -11,102 +12,150 @@
   "models": {
     "claude-fable-5-2": {
       "provider": "Anthropic",
-      "input_per_1m": 8.0,
-      "output_per_1m": 40.0
+      "input_per_1m": 8,
+      "cached_input_per_1m": 0.2,
+      "output_per_1m": 40,
+      "batch_discount_pct": 50.0,
+      "cache_write_per_1m": 10
     },
     "claude-opus-5-6": {
       "provider": "Anthropic",
-      "input_per_1m": 4.0,
-      "output_per_1m": 20.0
+      "input_per_1m": 4,
+      "cached_input_per_1m": 0.2,
+      "output_per_1m": 20,
+      "batch_discount_pct": 50.0,
+      "cache_write_per_1m": 5
     },
     "claude-sonnet-5-6": {
       "provider": "Anthropic",
-      "input_per_1m": 2.0,
-      "output_per_1m": 10.0
+      "input_per_1m": 2,
+      "cached_input_per_1m": 0.1,
+      "output_per_1m": 10,
+      "batch_discount_pct": 50.0,
+      "cache_write_per_1m": 2.5
     },
     "claude-haiku-5-5": {
       "provider": "Anthropic",
       "input_per_1m": 0.1,
+      "cached_input_per_1m": 0.01,
       "output_per_1m": 0.5,
+      "batch_discount_pct": 50.0,
+      "cache_write_per_1m": 0.125,
       "long_context": {
         "above_input_tokens": 100000,
         "input_per_1m": 0.5,
-        "output_per_1m": 2.5
+        "cached_input_per_1m": 0.05,
+        "output_per_1m": 2.5,
+        "cache_write_per_1m": 0.625
       }
     },
     "gemini-4-carbon": {
       "provider": "Google",
-      "input_per_1m": 4.0,
-      "output_per_1m": 20.0
+      "input_per_1m": 4,
+      "cached_input_per_1m": 0.2,
+      "output_per_1m": 20,
+      "batch_discount_pct": 50.0
     },
     "gemini-4-neon": {
       "provider": "Google",
-      "input_per_1m": 3.0,
-      "output_per_1m": 15.0
+      "input_per_1m": 3,
+      "cached_input_per_1m": 0.15,
+      "output_per_1m": 15,
+      "batch_discount_pct": 50.0
     },
     "gemini-4-hydrogen": {
       "provider": "Google",
       "input_per_1m": 1.5,
-      "output_per_1m": 7.5
+      "cached_input_per_1m": 0.075,
+      "output_per_1m": 7.5,
+      "batch_discount_pct": 50.0
     },
     "gemini-3.8-flash": {
       "provider": "Google",
       "input_per_1m": 1.5,
-      "output_per_1m": 7.5
+      "cached_input_per_1m": 0.15,
+      "output_per_1m": 7.5,
+      "batch_discount_pct": 50.0
     },
     "gemini-3.5-flash-lite": {
       "provider": "Google",
       "input_per_1m": 0.3,
-      "output_per_1m": 2.5
+      "cached_input_per_1m": 0.03,
+      "output_per_1m": 2.5,
+      "batch_discount_pct": 50.0
     },
     "gemini-3.1-pro-preview": {
       "provider": "Google",
-      "input_per_1m": 2.0,
-      "output_per_1m": 12.0,
+      "input_per_1m": 2,
+      "cached_input_per_1m": 0.2,
+      "output_per_1m": 12,
+      "batch_discount_pct": 50.0,
       "long_context": {
         "above_input_tokens": 200000,
-        "input_per_1m": 4.0,
-        "output_per_1m": 18.0
+        "input_per_1m": 4,
+        "cached_input_per_1m": 0.4,
+        "output_per_1m": 18
       }
     },
-    "gpt-6.3-astra": {
+    "gpt-6.2-astra": {
       "provider": "OpenAI",
-      "input_per_1m": 8.0,
-      "output_per_1m": 40.0,
+      "input_per_1m": 8,
+      "cached_input_per_1m": 0.4,
+      "output_per_1m": 40,
+      "batch_discount_pct": 50.0,
+      "cache_write_per_1m": 10,
       "long_context": {
         "above_input_tokens": 272000,
-        "input_per_1m": 16.0,
-        "output_per_1m": 60.0
+        "input_per_1m": 16,
+        "cached_input_per_1m": 0.8,
+        "output_per_1m": 60,
+        "cache_write_per_1m": 20
       }
     },
     "gpt-6.2-sol": {
       "provider": "OpenAI",
-      "input_per_1m": 2.0,
-      "output_per_1m": 10.0,
+      "input_per_1m": 2,
+      "cached_input_per_1m": 0.1,
+      "output_per_1m": 10,
+      "batch_discount_pct": 50.0,
+      "cache_write_per_1m": 2.5,
       "long_context": {
         "above_input_tokens": 272000,
-        "input_per_1m": 4.0,
-        "output_per_1m": 15.0
-      }
+        "input_per_1m": 4,
+        "cached_input_per_1m": 0.2,
+        "output_per_1m": 15,
+        "cache_write_per_1m": 5
+      },
+      "context_window": 1050000
     },
     "gpt-6.1-terra": {
       "provider": "OpenAI",
-      "input_per_1m": 1.0,
-      "output_per_1m": 5.0,
+      "input_per_1m": 1,
+      "cached_input_per_1m": 0.05,
+      "output_per_1m": 5,
+      "batch_discount_pct": 50.0,
+      "cache_write_per_1m": 1.25,
       "long_context": {
         "above_input_tokens": 272000,
-        "input_per_1m": 2.0,
-        "output_per_1m": 7.5
+        "input_per_1m": 2,
+        "cached_input_per_1m": 0.1,
+        "output_per_1m": 7.5,
+        "cache_write_per_1m": 2.5
       }
     },
     "gpt-6-luna": {
       "provider": "OpenAI",
       "input_per_1m": 0.1,
+      "cached_input_per_1m": 0.01,
       "output_per_1m": 0.5,
+      "batch_discount_pct": 50.0,
+      "cache_write_per_1m": 0.125,
       "long_context": {
         "above_input_tokens": 272000,
         "input_per_1m": 0.2,
-        "output_per_1m": 0.75
+        "cached_input_per_1m": 0.02,
+        "output_per_1m": 0.75,
+        "cache_write_per_1m": 0.25
       }
     }
   }
